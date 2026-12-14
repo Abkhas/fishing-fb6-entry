@@ -6,18 +6,24 @@ export const NO_ACTIONS = Object.freeze({
   confirm: false,
   pause: false,
   shop: false,
-  log: false,
+  journal: false,
+  ledger: false,
+  travel: false,
   mute: false,
   cycle: false,
   up: false,
   down: false,
+  left: false,
+  right: false,
   digit: 0,
 });
 
 const CONFIRM = new Set(['Space', 'Enter']);
 const PAUSE = new Set(['Escape', 'KeyP']);
 const SHOP = new Set(['KeyB']);
-const LOG = new Set(['KeyL']);
+const JOURNAL = new Set(['KeyJ']);
+const LEDGER = new Set(['KeyK']);
+const TRAVEL = new Set(['KeyT']);
 const MUTE = new Set(['KeyM']);
 const CYCLE = new Set(['KeyQ']);
 
@@ -38,8 +44,12 @@ export function createInput(target) {
       if (!event.repeat) queue({ pause: true });
     } else if (SHOP.has(event.code)) {
       if (!event.repeat) queue({ shop: true });
-    } else if (LOG.has(event.code)) {
-      if (!event.repeat) queue({ log: true });
+    } else if (JOURNAL.has(event.code)) {
+      if (!event.repeat) queue({ journal: true });
+    } else if (LEDGER.has(event.code)) {
+      if (!event.repeat) queue({ ledger: true });
+    } else if (TRAVEL.has(event.code)) {
+      if (!event.repeat) queue({ travel: true });
     } else if (MUTE.has(event.code)) {
       if (!event.repeat) queue({ mute: true });
     } else if (CYCLE.has(event.code)) {
@@ -48,6 +58,10 @@ export function createInput(target) {
       if (!event.repeat) queue({ up: true });
     } else if (event.code === 'ArrowDown' || event.code === 'KeyS') {
       if (!event.repeat) queue({ down: true });
+    } else if (event.code === 'ArrowLeft' || event.code === 'KeyA') {
+      if (!event.repeat) queue({ left: true });
+    } else if (event.code === 'ArrowRight' || event.code === 'KeyD') {
+      if (!event.repeat) queue({ right: true });
     } else if (/^Digit[1-9]$/.test(event.code)) {
       if (!event.repeat) queue({ digit: Number(event.code.slice(5)) });
     }

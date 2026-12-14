@@ -4,6 +4,7 @@
 
 import { FIELD, HORIZON_Y, PIER_Y, SURFACE_Y } from './config.js';
 import { lightAt } from './time.js';
+import { spotById } from './spots.js';
 
 const MOON_X = 1010;
 const SUN_X = 980;
@@ -144,6 +145,203 @@ function drawSky(ctx, state, light) {
     ctx.ellipse(x + w * 0.5, y - 8, w * 0.55, 10, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  drawFarSpot(ctx, state, light);
+}
+
+/** The far shape of each spot: a volcano, a glacier, a jungle line, a ring of lagoon rocks. */
+function drawFarSpot(ctx, state, light) {
+  const spot = spotById(state.spot);
+  if (spot.id === 'volcano') {
+    // The cone, its glow, its smoke.
+    const cx = 760;
+    const base = HORIZON_Y;
+    const glow = ctx.createRadialGradient(cx, base - 90, 4, cx, base - 90, 220);
+    glow.addColorStop(0, `rgba(255, 120, 60, ${0.45 + (1 - light) * 0.3})`);
+    glow.addColorStop(1, 'rgba(255, 120, 60, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - 220, base - 310, 440, 320);
+    ctx.fillStyle = rgba('#1c1414', 0.95);
+    ctx.beginPath();
+    ctx.moveTo(cx - 250, base);
+    ctx.lineTo(cx - 70, base - 150);
+    ctx.lineTo(cx - 34, base - 176);
+    ctx.lineTo(cx, base - 168);
+    ctx.lineTo(cx + 40, base - 178);
+    ctx.lineTo(cx + 80, base - 146);
+    ctx.lineTo(cx + 260, base);
+    ctx.closePath();
+    ctx.fill();
+    // The rim, lit from inside.
+    ctx.fillStyle = `rgba(255, 130, 60, ${0.55 + (1 - light) * 0.35})`;
+    ctx.beginPath();
+    ctx.moveTo(cx - 34, base - 176);
+    ctx.lineTo(cx, base - 168);
+    ctx.lineTo(cx + 40, base - 178);
+    ctx.lineTo(cx + 26, base - 164);
+    ctx.lineTo(cx - 22, base - 162);
+    ctx.closePath();
+    ctx.fill();
+    // Smoke, drifting up and left.
+    for (let i = 0; i < 7; i += 1) {
+      const t = i / 7;
+      const sx = cx - 10 - t * 140;
+      const sy = base - 190 - t * 120;
+      ctx.fillStyle = `rgba(40, 34, 40, ${0.34 * (1 - t) + 0.06})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 18 + t * 42, 10 + t * 24, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Embers in the air at dusk.
+    if (light < 0.65) {
+      ctx.fillStyle = `rgba(255, 150, 80, ${0.7 * (1 - light)})`;
+      for (let i = 0; i < 16; i += 1) {
+        const ex = cx - 160 + ((i * 83) % 320);
+        const ey = base - 60 - ((i * 47) % 170);
+        ctx.beginPath();
+        ctx.arc(ex, ey, i % 4 === 0 ? 2 : 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (spot.id === 'strait') {
+    ctx.fillStyle = rgba('#cfe6ee', 0.55);
+    ctx.beginPath();
+    ctx.moveTo(0, HORIZON_Y);
+    ctx.lineTo(0, HORIZON_Y - 90);
+    ctx.lineTo(120, HORIZON_Y - 120);
+    ctx.lineTo(260, HORIZON_Y - 84);
+    ctx.lineTo(380, HORIZON_Y - 110);
+    ctx.lineTo(520, HORIZON_Y - 60);
+    ctx.lineTo(560, HORIZON_Y);
+    ctx.closePath();
+    ctx.fill();
+  } else if (spot.id === 'mangrove') {
+    ctx.fillStyle = rgba('#12281e', 0.95);
+    for (let i = 0; i < 22; i += 1) {
+      const x = i * 62 + ((i * 29) % 30);
+      const h = 30 + ((i * 17) % 36);
+      ctx.beginPath();
+      ctx.ellipse(x, HORIZON_Y - h * 0.4, 30, h * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (spot.id === 'lagoon') {
+    ctx.strokeStyle = rgba('#20343e', 0.9);
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(FIELD.width * 0.62, HORIZON_Y + 14, 104, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.stroke();
+  } else if (spot.id === 'reef') {
+    ctx.fillStyle = rgba('#1e3a3a', 0.85);
+    for (let i = 0; i < 9; i += 1) {
+      const x = 60 + i * 140;
+      ctx.beginPath();
+      ctx.ellipse(x, HORIZON_Y - 4, 46, 14, 0, Math.PI, 0);
+      ctx.fill();
+    }
+  } else if (spot.id === 'kelp') {
+    ctx.strokeStyle = rgba('#173a2a', 0.9);
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 20; i += 1) {
+      const x = 20 + i * 64;
+      ctx.beginPath();
+      ctx.moveTo(x, HORIZON_Y);
+      ctx.quadraticCurveTo(x + 14, HORIZON_Y - 50, x + 4, HORIZON_Y - 96);
+      ctx.stroke();
+    }
+  }
+}
+
+/** The near bottom of the sea, dressed for the spot: coral, vents, kelp, ice, roots, glow. */
+function drawFloor(ctx, state, light, clock) {
+  const spot = spotById(state.spot);
+  const floorY = 700;
+  if (spot.floor === 'coral') {
+    for (let i = 0; i < 14; i += 1) {
+      const x = 20 + i * 92 + ((i * 37) % 40);
+      const h = 26 + ((i * 23) % 46);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(214, 110, 96, 0.55)' : i % 3 === 1 ? 'rgba(120, 90, 160, 0.5)' : 'rgba(90, 170, 140, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(x, floorY, 28, h, 0, Math.PI, 0);
+      ctx.fill();
+    }
+  } else if (spot.floor === 'lava') {
+    for (let i = 0; i < 9; i += 1) {
+      const x = 70 + i * 140;
+      const h = 30 + ((i * 31) % 50);
+      ctx.fillStyle = 'rgba(24, 16, 16, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(x - 26, floorY);
+      ctx.lineTo(x - 8, floorY - h);
+      ctx.lineTo(x + 4, floorY - h - 12);
+      ctx.lineTo(x + 16, floorY - h);
+      ctx.lineTo(x + 30, floorY);
+      ctx.closePath();
+      ctx.fill();
+      const pulse = 0.5 + Math.sin(clock * 1.4 + i) * 0.2;
+      ctx.fillStyle = `rgba(255, 120, 50, ${pulse * (0.5 + (1 - light) * 0.4)})`;
+      ctx.beginPath();
+      ctx.ellipse(x + 4, floorY - h - 12, 7, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (spot.floor === 'kelp') {
+    ctx.strokeStyle = 'rgba(40, 110, 70, 0.65)';
+    ctx.lineWidth = 7;
+    for (let i = 0; i < 18; i += 1) {
+      const x = 10 + i * 72;
+      const sway = Math.sin(clock * 0.6 + i) * 12;
+      ctx.beginPath();
+      ctx.moveTo(x, floorY + 10);
+      ctx.bezierCurveTo(x + 20, floorY - 60, x - 30 + sway, floorY - 140, x + sway, floorY - 220);
+      ctx.stroke();
+    }
+  } else if (spot.floor === 'ice') {
+    for (let i = 0; i < 7; i += 1) {
+      const x = 60 + i * 180;
+      const y = 620 + ((i * 43) % 80);
+      ctx.fillStyle = 'rgba(200, 232, 240, 0.2)';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 70, y - 18);
+      ctx.lineTo(x + 130, y + 4);
+      ctx.lineTo(x + 50, y + 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (spot.floor === 'roots') {
+    ctx.strokeStyle = 'rgba(52, 38, 24, 0.85)';
+    ctx.lineWidth = 9;
+    for (let i = 0; i < 12; i += 1) {
+      const x = 20 + i * 108;
+      ctx.beginPath();
+      ctx.moveTo(x, floorY + 20);
+      ctx.quadraticCurveTo(x + 30, floorY - 60, x + 10 + Math.sin(clock * 0.4 + i) * 8, floorY - 120);
+      ctx.stroke();
+    }
+  } else if (spot.floor === 'pearl') {
+    for (let i = 0; i < 16; i += 1) {
+      const x = 30 + i * 80;
+      const y = 640 + ((i * 37) % 60);
+      const glow = 0.35 + Math.sin(clock * 0.8 + i) * 0.15;
+      ctx.fillStyle = `rgba(216, 216, 255, ${glow})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 5 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (spot.floor === 'void') {
+    const dark = ctx.createLinearGradient(0, 520, 0, FIELD.height);
+    dark.addColorStop(0, 'rgba(4, 8, 14, 0)');
+    dark.addColorStop(1, 'rgba(4, 8, 14, 0.9)');
+    ctx.fillStyle = dark;
+    ctx.fillRect(0, 520, FIELD.width, FIELD.height - 520);
+    ctx.fillStyle = 'rgba(120, 140, 255, 0.35)';
+    for (let i = 0; i < 10; i += 1) {
+      const x = 80 + i * 120;
+      const y = 600 + ((i * 41) % 90);
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
 /** The sea: the water below the horizon, lit rows of waves, and the glints that ride them. */
@@ -266,21 +464,25 @@ function drawAngler(ctx, state, light) {
   ctx.moveTo(14, -60);
   ctx.lineTo(38, -52);
   ctx.stroke();
+  // The rod: it stands easy, and it bends hard when a big fish runs.
+  const bend = state.phase === 'fight' ? Math.min(1, state.tension) * 0.9 : 0;
   ctx.strokeStyle = '#3c2e1e';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(34, -46);
-  ctx.quadraticCurveTo(70, -66, 86, -54);
+  ctx.quadraticCurveTo(70, -66 + bend * 30, 86 + bend * 6, -54 + bend * 44);
   ctx.stroke();
+  // The line leaves the tip: this is where render.js takes it.
   ctx.restore();
 }
 
-/** Everything behind the action: sky, sea, pier, angler. */
+/** Everything behind the action: sky, sea, the spot's floor, pier, angler. */
 export function drawBackdrop(ctx, state, clock) {
   const light = lightAt(state.daySeconds);
   drawSky(ctx, state, light);
   drawSea(ctx, state, light, clock);
+  drawFloor(ctx, state, light, clock);
   drawPier(ctx, state, light);
   drawAngler(ctx, state, light);
   return light;

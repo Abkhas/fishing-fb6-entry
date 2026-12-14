@@ -1,8 +1,8 @@
 // Boot and the one loop: input is read every frame, the world advances in fixed 1/60 s steps
 // (several in a slow frame, none in a fast one), and the renderer paints what is there.
 //
-// ?seed=N fixes the day's random draws. ?shot=cover|catch|shop|log stages that scene instead
-// of running the loop, paints it twice and sets window.__shotReady for a screenshot.
+// ?seed=N fixes the day's random draws. ?shot=cover|market|journal|ledger stages that scene
+// instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
 
 import { FIELD, STEP } from './config.js';
 import { createRandom } from './random.js';
@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createSave } from './storage.js';
 import { createSound } from './sound.js';
 import { stageShot } from './shots.js';
-import { drawBite, drawCastBar, drawCatchCard, drawDepthScale, drawHud, drawLog, drawMessage, drawPause, drawShop, drawTensionMeter, drawTitle } from './hud.js';
+import { drawBite, drawCastBar, drawCatchCard, drawCoverBanner, drawDepthScale, drawHud, drawJournal, drawLedger, drawMarket, drawMessage, drawPause, drawTensionMeter, drawTitle } from './hud.js';
 
 const MAX_FRAME = 0.25;
 
@@ -20,9 +20,11 @@ const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
+// A screenshot session starts from a clean save so the shots show the staged state only.
+const save = shot ? null : createSave();
 
 const canvas = document.getElementById('game');
-const world = createWorld(createRandom(seed), createSave());
+const world = createWorld(createRandom(seed), save);
 const renderer = createRenderer(canvas);
 const sound = createSound();
 const input = createInput(canvas);
@@ -39,16 +41,20 @@ function hud(ctx, state) {
   drawCastBar(ctx, state);
   drawBite(ctx, state);
   drawCatchCard(ctx, state);
-  drawShop(ctx, state);
-  drawLog(ctx, state);
+  drawMarket(ctx, state);
+  drawJournal(ctx, state);
+  drawLedger(ctx, state);
   drawPause(ctx, state);
   drawMessage(ctx, state);
-  if (titleOn && !titleSeen && titleTimer > 0 && state.phase === 'idle') drawTitle(ctx);
+  drawCoverBanner(ctx, state);
+  if (titleOn && !titleSeen && titleTimer > 0 && state.phase === 'idle' && !state.marketOpen && !state.journalOpen && !state.ledgerOpen) drawTitle(ctx);
 }
 
 function runShot(name) {
   titleOn = false;
   stageShot(name, world);
+  // Paint once right away, then again on the next frames: the screenshot never catches a blank canvas.
+  renderer.draw(world.state, (clock += 1 / 60), hud);
   let painted = 0;
   function paint() {
     clock += 1 / 60;

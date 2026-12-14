@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/Abkhas/fishing-fb6-entry/rank.svg)](https://make.fun/leaderboard/best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/Abkhas/fishing-fb6-entry/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
 
-**Halocline** is a fishing game, entered in the best fishing game competition on make.fun. You stand on a pier over deep water and fish a day away: cast, wait for a bite, hook it, and fight the fish on a tension line. Too tight and the line snaps; too slack and it shakes free. Land it, log it, sell it, and spend the money on better rods, lines and bait.
+**Halocline** is a fishing game, entered in the best fishing game competition on make.fun. You stand on a pier over deep water and fish a day away: cast, wait for a bite, hook it, and fight the fish on a tension line. Too tight and the line snaps; too slack and it shakes free. Land it, then decide: sell it now, hold it for a market order, or release it for reputation. Spend the money on better rods, lines, reels, hooks and bait.
 
 ## Run it
 
@@ -26,8 +26,10 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 - **Space** casts and reels: hold it to charge a cast (the deeper the water, the better the fish), and hold it in a fight to bring the fish in.
 - The **tension meter** is the fight: reel inside the green band and the fish comes closer; reel past the red line and it snaps.
-- Ten species, from a sardine in the shallows to the Tide King on the sea floor, weighted by depth, hour and bait.
-- **B** opens the shop (sell the day's catch, buy rods, lines and baits), **L** the log, **M** mutes the sound.
+- 72 species across 14 apex fish, from a sardine in the shallows to the Tide King on the sea floor, weighted by spot, depth, hour and bait.
+- 8 spots, 40 gear pieces and 28 baits; **T** travels between spots, and the market's stock follows the day.
+- **B** opens the market (sell the day's catch, take orders, buy gear), **J** the journal, **K** the ledger, **M** mutes the sound.
+- Orders from the market pay more than the fish's own price if you hold the right one; releasing an apex fish raises your reputation and your luck.
 
 ---
 
